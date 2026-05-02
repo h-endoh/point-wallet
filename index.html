@@ -342,7 +342,7 @@ const DEFAULT_CARDS = [
     name: 'Pontaポイント',
     logoText: 'P',
     color: '#e8380d',
-    format: 'CODE128',
+    format: 'codabar',   // NW-7 / CODABAR形式（スタート/ストップ文字 A〜D で囲む）
     digits: 15,
     placeholder: 'Ponta会員ID（15桁）',
     number: ''
@@ -437,7 +437,7 @@ function render() {
           <button class="tab ${activeTab==='qr'?'active':''}" onclick="switchTab(event,'${card.id}','qr')">QR CODE</button>
         </div>
         <div class="spec-row">
-          <span class="badge green">CODE128</span>
+          <span class="badge green">${(card.format || 'CODE128').toUpperCase()}</span>
           <span class="badge">${card.digits ? card.digits+'桁' : '桁数自由'}</span>
           <span class="badge">QR対応</span>
         </div>
@@ -550,12 +550,17 @@ function renderCode(card, type) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     display.appendChild(svg);
     try {
-      JsBarcode(svg, card.number, {
-        format: 'CODE128',
+      // NW-7(codabar)はスタート/ストップ文字 A で囲む必要がある
+      const fmt = card.format || 'CODE128';
+      const val = fmt === 'codabar' ? 'A' + card.number + 'A' : card.number;
+      JsBarcode(svg, val, {
+        format: fmt,
         lineColor: '#000', background: '#fff',
         width: 2, height: 80,
         displayValue: true, fontSize: 12,
-        fontOptions: 'bold', margin: 10
+        fontOptions: 'bold', margin: 10,
+        // codabar は表示テキストをスタート/ストップ文字なしの番号にする
+        text: fmt === 'codabar' ? card.number : undefined
       });
     } catch(e) {
       display.innerHTML = '<p style="color:#c00;font-size:12px;padding:12px">バーコード生成に失敗しました。番号を確認してください。</p>';
