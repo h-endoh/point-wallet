@@ -301,7 +301,7 @@
 //  楽天ポイント: 固定カード番号 → CODE128、桁数不定
 //  dポイント  : 15桁数字        → CODE128
 //  Vポイント  : 18桁数字        → CODE128（アプリはワンタイム/V会員番号は別）
-//  Pontaポイント: Ponta会員ID 15桁 → CODE128
+//  Pontaポイント: Ponta会員ID 15桁 → NW-7 / Codabar（スタート/ストップ文字 A で囲む）
 //  ※公式アプリはセキュリティのためワンタイムバーコードを発行しますが、
 //    プラスチックカード裏面の固定番号でポイント獲得が可能です。
 // =====================================================================
@@ -556,7 +556,7 @@ function renderCode(card, type) {
       JsBarcode(svg, val, {
         format: fmt,
         lineColor: '#000', background: '#fff',
-        width: 2, height: 80,
+        width: 2, height: 100,
         displayValue: true, fontSize: 12,
         fontOptions: 'bold', margin: 10,
         // codabar は表示テキストをスタート/ストップ文字なしの番号にする
